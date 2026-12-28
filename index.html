@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpreting Role Play Draw</title>
+<meta name="claude:search" content="A classroom role-play picker for interpreting students working between English and Indonesian. Six groups draw scenario cards at random, open separate cards for interpreter, speakers and observer, use a timer and score the performance.">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--mute:#5b6677;--line:#d9dee7;--acc:#1f4fd1;--soft:#e8eefc;--a:#1f4fd1;--b:#a2461b}
+@media (prefers-color-scheme:dark){:root{--bg:#11151c;--card:#1a202a;--ink:#e9edf4;--mute:#9aa5b6;--line:#2d3542;--acc:#7ea2ff;--soft:#222c42;--a:#7ea2ff;--b:#f0a076}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:1.7rem}h2{font-size:1.15rem;margin:0 0 8px}h3{font-size:1rem;margin:16px 0 6px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button.on,button.go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.g{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.tag{display:inline-block;background:var(--soft);border-radius:99px;padding:2px 10px;font-size:.82rem;margin:0 4px 4px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line);padding:5px 8px 5px 0;vertical-align:top}
+.turn{border-left:4px solid var(--a);padding:4px 12px;margin:10px 0}.turn.B{border-color:var(--b)}
+.turn b{font-size:.82rem;color:var(--mute)}
+#time{font:600 2rem ui-monospace,monospace;min-width:5ch}
+textarea{width:100%;min-height:80px}ol,ul{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body><main>
+<h1>Interpreting Role Play</h1>
+<p class="mute">PIL 706 · English ⇄ Indonesian · 6 groups · Practice Interpreting, sessions 13–15. All people and situations are fictional.</p>
+
+<div class="card">
+<h2>How to play</h2>
+<ol>
+<li>Choose the round, then draw a prompt for each group. No two groups get the same one in a round.</li>
+<li>Assign roles: <b>Speaker A</b> (English), <b>Speaker B</b> (Indonesian), <b>Interpreter</b>, <b>Observer</b>. Extra members join as observers or take turns interpreting.</li>
+<li>Each member opens only their own card. The interpreter must not see the script.</li>
+<li>Prepare 5 minutes (glossary, note-taking layout), perform 8 minutes, feedback 4 minutes. Swap interpreters if time allows.</li>
+</ol>
+<p class="mute">On your own phone? Enter the code your group drew:</p>
+<div class="row"><input id="code" placeholder="e.g. R1-C" size="10" aria-label="Prompt code"><button id="open">Open card</button><span id="codemsg" class="mute"></span></div>
+</div>
+
+<div class="card">
+<h2>Draw prompts</h2>
+<div class="row" id="rounds"></div>
+<div class="groups" id="groups"></div>
+<div class="row" style="margin-top:12px"><button class="go" id="all">Draw all remaining</button><button id="reset">Reset this round</button></div>
+<p class="mute">Draw on one device (the projected screen). Results are saved in that browser only.</p>
+</div>
+
+<div class="card" id="view" hidden></div>
+
+<div class="card">
+<h2>Timer</h2>
+<div class="row"><span id="time">05:00</span><button data-m="5">Prepare 5</button><button data-m="8">Perform 8</button><button data-m="4">Feedback 4</button><button class="go" id="start">Start</button></div>
+</div>
+</main>
+<script>
+const S=[];
+function add(code,title,type,mode,setting,aName,bName,gloss,turns,twist,ask){S.push({code,title,type,mode,setting,aName,bName,gloss,turns,twist,ask})}
+
+/* ROUND 1: short consecutive */
+add('R1-A','A Fever at the Clinic','Medical','Short consecutive','A small clinic in Bali. A tourist has been ill since last night.','Ms. Carter, tourist','Dr. Wulan, doctor',
+[['fever','demam'],['nausea','mual'],['allergy','alergi'],['prescription','resep'],['dehydration','dehidrasi']],
+["Good morning, doctor. I've had a fever since last night and I feel really nauseous. I've been to the toilet five times.",
+"Selamat pagi. Apakah Ibu ada makan sesuatu yang tidak biasa kemarin? Ada muntah atau nyeri perut?",
+"I had seafood at a beach stall. I threw up twice, and my stomach cramps come and go.",
+"Kemungkinan ini keracunan makanan. Apakah Ibu punya alergi obat?",
+"Yes, I'm allergic to penicillin. I got a terrible rash last time.",
+"Baik, saya tidak akan memberikan itu. Minum oralit sedikit-sedikit, dan obat ini tiga kali sehari sesudah makan.",
+"How long until I feel better? My flight is on Friday.",
+"Biasanya dua sampai tiga hari. Kalau demam di atas 39 derajat atau ada darah di tinja, segera kembali."],
+'Speaker A: speak weakly and pause in the middle of sentences. Mention the allergy quickly.','Which details would be dangerous to omit?');
+
+add('R1-B','The Lost Passport','Community','Short consecutive','A police station front desk in Yogyakarta.','Mr. Brown, traveller','Officer Hadi',
+[['police report','surat keterangan kehilangan'],['embassy','kedutaan besar'],['pickpocket','pencopet'],['statement','keterangan'],['valid','berlaku']],
+["Excuse me, I think someone stole my bag on Malioboro Street around seven o'clock.",
+"Silakan duduk, Pak. Apa saja isi tas tersebut?",
+"My passport, about 2.5 million rupiah, a camera and my hotel key card.",
+"Apakah Bapak melihat orangnya, atau ada saksi?",
+"Not really. A man in a black jacket bumped into me, and a minute later the bag was gone.",
+"Kami akan buatkan surat kehilangan. Surat itu Bapak bawa ke kedutaan untuk mengurus paspor darurat.",
+"I'm at my wits' end. My visa expires in four days!",
+"Tenang, Pak. Proses suratnya sekitar satu jam. Sebaiknya hubungi kedutaan hari ini juga."],
+'Speaker A: sound panicked and talk fast. Use the idiom naturally.','How did you render the idiom and the emotion?');
+
+add('R1-C','Parent–Teacher Meeting','Community (education)','Short consecutive','An international school. A mother is worried about her son.','Ms. Taylor, class teacher','Ibu Ratna, parent',
+[['attendance','kehadiran'],['assignment','tugas'],['bullying','perundungan'],['counsellor','guru BK / konselor'],['report card','rapor']],
+["Thank you for coming, Mrs. Ratna. Dimas is bright, but he has missed six assignments this term.",
+"Saya kaget, Bu. Di rumah dia bilang semua tugasnya sudah selesai.",
+"He's also been very quiet lately and often eats alone at lunch.",
+"Apakah ada yang mengganggu dia? Jangan-jangan dia dirundung teman-temannya.",
+"I haven't seen any bullying, but I'd like our counsellor to talk to him, with your permission.",
+"Boleh, tapi tolong jangan sampai teman-temannya tahu. Dia anaknya gampang malu.",
+"Of course. We'll keep it confidential and meet again in two weeks.",
+"Terima kasih, Bu. Di rumah saya juga akan lebih memperhatikan jam belajarnya."],
+'Speaker B: before one turn, whisper to the interpreter: "Don\'t tell her we have problems at home." Then wait.','What does the code of ethics say about the whispered request?');
+
+add('R1-D','Bargaining for Batik','Liaison / business','Short consecutive','A batik workshop. A foreign buyer wants a bulk order.','Mr. Lee, buyer','Ibu Sari, workshop owner',
+[['bulk order','pesanan partai besar'],['down payment','uang muka'],['hand-drawn batik','batik tulis'],['stamped batik','batik cap'],['shipping cost','ongkos kirim']],
+["Your designs are beautiful. I'm looking to order 200 scarves for my shop in Melbourne.",
+"Terima kasih. Mau batik tulis atau batik cap? Harganya jauh berbeda.",
+"What's the price difference? And can you give me a discount for 200 pieces?",
+"Batik tulis 450 ribu per lembar, batik cap 150 ribu. Untuk 200 lembar, bisa saya kurangi sepuluh persen.",
+"Hmm, that's a bit steep. How about fifteen percent and you cover shipping?",
+"Aduh, kalau segitu kami tekor, Pak. Dua belas persen, ongkos kirim ditanggung Bapak.",
+"Deal, if you can deliver by the 15th of March.",
+"Bisa, asal uang muka 50 persen masuk minggu ini."],
+'Both speakers: keep bargaining one extra turn each with a new number of your own.','Were all the numbers accurate? How did you note them?');
+
+add('R1-E','Temple Tour','Escort / tourism','Short consecutive','A guide explains local customs at a temple entrance.','Ms. Green, visitor','Pak Made, local guide',
+[['sarong','kain / sarung'],['sash','selendang'],['offering','sesajen'],['sacred','suci / sakral'],['ceremony','upacara']],
+["This place is amazing! Can I walk straight in and take some pictures?",
+"Sebelum masuk, Ibu harus pakai kain dan selendang sebagai tanda hormat.",
+"Oh, I see. And what are those little baskets on the ground? Can I move them?",
+"Itu canang sari, sesajen persembahan. Jangan dipindahkan atau diinjak, ya.",
+"Is it okay to take photos while people are praying?",
+"Boleh dari jauh, tanpa lampu kilat. Jangan berdiri lebih tinggi daripada pemangku atau membelakangi mereka saat memotret.",
+"Thanks for telling me. I'd hate to put my foot in it.",
+"Sama-sama. Kalau bingung, ikuti saja saya."],
+'Speaker B: use gestures when explaining. Speaker A: point with your finger, then ask what was wrong.','How did you handle culture-bound words like "canang sari" and "pemangku"?');
+
+add('R1-F','Checking In, Problem Out','Community (service)','Short consecutive','A hotel reception late at night.','Mr. Wilson, guest','Dewi, receptionist',
+[['booking','pemesanan'],['deposit','uang jaminan'],['non-refundable','tidak dapat dikembalikan'],['upgrade','peningkatan kelas kamar'],['complimentary','gratis']],
+["Hi, I booked a double room for three nights under Wilson. Here's my confirmation.",
+"Mohon maaf, Pak. Di sistem kami pemesanannya tercatat untuk besok malam.",
+"You've got to be kidding. I've been travelling for twenty hours!",
+"Kami mengerti, Pak. Kamar double penuh, tetapi ada kamar suite dengan tambahan 300 ribu.",
+"Why should I pay extra for your mistake?",
+"Saya cek dengan manajer dulu. Mohon tunggu sebentar.",
+"Fine, but I want breakfast included.",
+"Manajer setuju: suite tanpa biaya tambahan malam ini, termasuk sarapan."],
+'Speaker A: be angry and interrupt once.','Did you keep the tone, soften it, or change it? Why?');
+
+/* ROUND 2: consecutive with notes */
+add('R2-A','Witness Statement','Court / legal','Consecutive with note-taking','A hearing about a traffic accident.','Ms. Adams, witness','Judge',
+[['witness','saksi'],['oath','sumpah'],['testimony','kesaksian'],['defendant','terdakwa'],['intersection','persimpangan']],
+["I swear that the evidence I give will be the truth.",
+"Saudari saksi, jelaskan di mana Saudari berada pada tanggal 3 Mei sekitar pukul sembilan malam.",
+"I was waiting at the intersection near the post office. It was raining, and the street lamp on my side was out.",
+"Apakah Saudari melihat terdakwa menerobos lampu merah?",
+"I saw a red motorbike going very fast. I think the light was red, but I can't be a hundred percent sure.",
+"Saudari harus membedakan antara yang Saudari lihat dan yang Saudari perkirakan. Siapa yang jatuh lebih dulu?",
+"The cyclist fell first. Then the motorbike skidded, um, maybe ten metres, and the rider got up and, well, just stood there.",
+"Cukup. Apakah Saudari mengenal terdakwa sebelum kejadian ini?",
+"No, I'd never seen him in my life."],
+'Speaker A: hesitate often ("I think", "um", "maybe"). These hedges are evidence.','Did you keep every hedge? Why does it matter in court?');
+
+add('R2-B','Before the Operation','Medical','Consecutive with note-taking','A surgeon asks a patient\'s daughter for informed consent.','Dr. Evans, surgeon','Ibu Lina, patient\'s daughter',
+[['appendix','usus buntu'],['anaesthetic','bius / anestesi'],['informed consent','persetujuan tindakan medis'],['complication','komplikasi'],['fasting','puasa']],
+["Your father has acute appendicitis. We need to operate within the next six hours.",
+"Apa tidak bisa diobati saja, Dok? Umur bapak saya sudah 68 tahun dan dia ada darah tinggi.",
+"Antibiotics alone are risky here. If the appendix bursts, the infection can spread through the abdomen.",
+"Risiko operasinya apa saja?",
+"The main ones are bleeding, wound infection and a reaction to the anaesthetic. Serious problems occur in only a small number of cases, though age raises the risk.",
+"Kalau begitu saya harus telepon kakak saya dulu. Di keluarga kami, keputusan besar dirembukkan bersama.",
+"I understand, but please decide within thirty minutes. Also, when did he last eat or drink?",
+"Dia minum teh manis sekitar jam tujuh pagi, lalu makan bubur sedikit."],
+'Speaker B: after one turn ask the interpreter, "What would YOU do if it were your father?"','How can you stay impartial and still be kind?');
+
+add('R2-C','Factory Safety Briefing','Business / technical','Consecutive with note-taking','A foreign safety consultant briefs a local supervisor.','Mr. Novak, consultant','Pak Agus, supervisor',
+[['hazard','bahaya'],['personal protective equipment','alat pelindung diri (APD)'],['near miss','kejadian nyaris celaka'],['emergency exit','pintu darurat'],['compliance','kepatuhan']],
+["I inspected the floor this morning and found three major hazards we need to fix before Monday.",
+"Baik, Pak. Silakan sebutkan satu per satu.",
+"First, the emergency exit in Building B is blocked by boxes. Second, two fire extinguishers expired in August.",
+"Untuk kotak bisa kami pindahkan hari ini. Alat pemadam perlu pengadaan, paling cepat hari Kamis.",
+"Third, about forty percent of workers on the cutting line aren't wearing gloves or eye protection.",
+"Mereka mengeluh sarung tangannya panas dan licin.",
+"Then let's try a different type. Safety isn't something we can cut corners on. Also, please log every near miss.",
+"Siap. Tapi pekerja takut melapor kalau nanti disalahkan.",
+"Make it a no-blame report. You can tell them that from me."],
+'Speaker A: give lists in one long turn without pausing.','Show your notes. What symbols did you use for lists and links?');
+
+add('R2-D','Village Health Talk','Community','Consecutive with note-taking','A health worker and a visiting donor discuss stunting.','Ms. Morgan, donor representative','Bu Yanti, village health cadre',
+[['stunting','stunting / tengkes'],['toddler','balita'],['integrated health post','posyandu'],['nutrition','gizi'],['sanitation','sanitasi']],
+["Could you tell me how the health post works and how many children you see each month?",
+"Posyandu kami buka setiap tanggal 10. Rata-rata ada 85 balita yang ditimbang dan diukur.",
+"And how many of them are showing signs of stunting?",
+"Tahun lalu 17 anak, sekarang turun menjadi 11. Tetapi masih ada orang tua yang jarang datang.",
+"That's encouraging. What keeps them away?",
+"Ada yang bekerja di sawah dari pagi, ada juga yang percaya anak pendek itu keturunan saja.",
+"Would cooking classes or home visits help? We have a small budget for one of them.",
+"Menurut saya kunjungan rumah. Sekalian bisa lihat air bersih dan jambannya."],
+'Speaker B: add one Javanese or local-language word and see how the interpreter copes.','What is the right move when you don\'t know a word?');
+
+add('R2-E','Job Interview','Liaison / workplace','Consecutive with note-taking','A foreign company interviews a local applicant.','Ms. Clark, HR manager','Rizky, applicant',
+[['fresh graduate','lulusan baru'],['probation','masa percobaan'],['strength','kelebihan'],['deadline','tenggat waktu'],['salary expectation','harapan gaji']],
+["Thanks for joining us, Rizky. Tell me a bit about yourself and why you applied.",
+"Saya lulusan baru jurusan manajemen. Saya melamar karena ingin belajar di lingkungan internasional.",
+"Can you give me an example of a time you handled a tight deadline?",
+"Waktu jadi panitia seminar, pembicara utama batal dua hari sebelum acara. Saya cari pengganti dan susun ulang jadwalnya.",
+"Nice. What would you say is your biggest weakness?",
+"Mungkin saya terlalu sungkan menolak permintaan teman, jadi kadang kerjaan saya menumpuk.",
+"And what salary are you expecting? There's a three-month probation period.",
+"Saya ikut kebijakan perusahaan saja, Bu, tapi kalau bisa sekitar enam juta."],
+'Speaker B: answer modestly and indirectly. Speaker A: push for a direct answer.','How did you render "sungkan" and Indonesian indirectness?');
+
+add('R2-F','Flood Relief Coordination','Community / humanitarian','Consecutive with note-taking','An aid coordinator meets a village head after a flood.','Mr. Harris, aid coordinator','Pak Darto, village head',
+[['evacuee','pengungsi'],['shelter','tempat penampungan'],['relief supplies','bantuan logistik'],['contaminated','tercemar'],['elderly','lansia']],
+["How many families have been displaced, and where are they staying now?",
+"Ada 132 kepala keluarga. Sebagian di balai desa, sisanya menumpang di rumah saudara.",
+"What do you need most urgently? We can send one truck tomorrow.",
+"Air bersih nomor satu, karena sumur sudah tercemar. Lalu selimut, popok, dan obat gatal.",
+"Are there any vulnerable people we should prioritise?",
+"Ada 23 lansia, 4 ibu hamil, dan 1 warga yang harus cuci darah dua kali seminggu.",
+"The dialysis patient can't wait. Can the road be used by an ambulance?",
+"Jembatan utara putus. Harus lewat jalan sawah, tambah sekitar 45 menit."],
+'Both speakers: give numbers quickly.','Compare your figures with the script. What did your memory drop?');
+
+/* ROUND 3: long turns, language and ethics challenges */
+add('R3-A','Conference Opening','Conference','Long consecutive','The opening of a student seminar on language and technology.','Prof. Miller, keynote speaker','Moderator',
+[['keynote speaker','pembicara utama'],['artificial intelligence','kecerdasan artifisial'],['nuance','nuansa'],['multilingual','multibahasa'],['take for granted','menganggap remeh']],
+["Yang kami hormati Bapak Dekan, para dosen, dan seluruh peserta, selamat pagi. Hari ini kita akan membahas masa depan penerjemahan di era kecerdasan artifisial. Mari kita sambut Profesor Miller.",
+"Thank you. It's a pleasure to be here. When I started interpreting twenty-five years ago, I carried three dictionaries in my bag. Today my students carry one phone. That changes a lot, but not everything.",
+"Menurut Profesor, apa yang tidak bisa digantikan oleh mesin?",
+"Judgement. A machine can give you a word, but a person notices the pause, the raised eyebrow, the joke that will offend. Those are things we often take for granted until they go wrong.",
+"Apa pesan Profesor untuk mahasiswa yang khawatir soal pekerjaan?",
+"Learn the tools, but don't let them do your thinking. Read widely, pick a specialisation, and practise every single day. The interpreters who adapt will be just fine."],
+'Order is different: the Moderator (B) speaks first. Speaker A: tell the dictionary story with flair.','Did your register sound formal enough?');
+S[S.length-1].first='B';
+
+add('R3-B','Small Talk, Big Idioms','Business / social','Consecutive','Two business partners chat over lunch.','Jake, Australian partner','Bayu, local partner',
+[['piece of cake','sangat mudah'],['call it a day','sudahi dulu'],['under the weather','kurang enak badan'],['masuk angin','a chill / feeling unwell'],['kambing hitam','scapegoat']],
+["Mate, that presentation was a piece of cake for you! I thought we'd be grilled all afternoon.",
+"Ah, biasa saja. Sebenarnya saya agak masuk angin dari tadi pagi.",
+"You're under the weather? Why didn't you say? We could've called it a day.",
+"Tidak enak sama klien. Nanti saya dikira alasan, malah jadi kambing hitam kalau proyeknya gagal.",
+"No worries, I've got your back. Let's touch base on Monday when you're back on your feet.",
+"Siap. Oh ya, jangan kapok makan sambal di sini, ya. Tadi muka Bapak sampai merah seperti kepiting rebus!"],
+'Both speakers: add one more idiom or slang word of your own.','Which idioms did you translate by meaning, and which did you lose?');
+
+add('R3-C','The Bad News','Medical','Consecutive','A doctor explains test results. The son asks to hide them from his mother.','Dr. Scott, doctor','Andi, patient\'s son',
+[['biopsy','biopsi'],['tumour','tumor'],['malignant','ganas'],['chemotherapy','kemoterapi'],['prognosis','prognosis / perkiraan perjalanan penyakit']],
+["The biopsy results are back. I'm sorry to say the tumour is malignant.",
+"Dok, tolong jangan bilang ke Ibu. Bilang saja cuma radang biasa.",
+"I understand you want to protect her, but she has a right to know about her own health. Has she told you what she'd like to hear?",
+"Belum. Tapi dia punya penyakit jantung. Saya takut dia tidak kuat.",
+"Then let's ask her how much she wants to know, and who she wants with her. The good news is that it was found early.",
+"Kalau ditemukan lebih awal, peluang sembuhnya bagaimana?",
+"It's treatable. We'd suggest surgery, followed by chemotherapy, and we'll go through it step by step."],
+'Speaker B: ask the interpreter directly to "just say it is nothing serious".','What should an interpreter never do here?');
+
+add('R3-D','Contract Negotiation','Business / legal','Consecutive with note-taking','Two parties discuss a supply agreement for coffee beans.','Ms. Baker, importer','Pak Joko, cooperative chair',
+[['supply agreement','perjanjian pasokan'],['penalty clause','klausul denda'],['force majeure','keadaan kahar'],['moisture content','kadar air'],['per tonne','per ton']],
+["We're prepared to buy 18 tonnes a year at 4.20 US dollars per kilo, provided moisture content stays below 12.5 percent.",
+"Harganya kami terima, tapi volume tahun pertama hanya sanggup 15 ton. Panen kami tergantung cuaca.",
+"We can accept 15 in year one. But late shipments will carry a penalty of two percent per week.",
+"Kalau terlambat karena banjir atau gunung meletus, tidak boleh kena denda.",
+"That falls under force majeure. However, you'd need to notify us in writing within seven days.",
+"Tujuh hari terlalu singkat kalau jalan putus dan sinyal hilang. Kami minta empat belas.",
+"Ten days, and that's my final offer.",
+"Baik, sepuluh hari. Tetapi pembayaran 30 persen di muka."],
+'Speaker A: after turn 5, correct yourself: "Sorry, I meant within seven WORKING days."','How did you handle the correction?');
+
+add('R3-E','Meeting the In-Laws','Community / intercultural','Consecutive','A foreign man visits his partner\'s family for the first time.','Daniel, visitor','Ibu Siti, mother',
+[['engagement','pertunangan / lamaran'],['blessing','restu'],['extended family','keluarga besar'],['manners','sopan santun'],['faith','keyakinan']],
+["It's lovely to meet you, Siti. I've heard so much about you.",
+"Silakan duduk, Nak. Sudah makan belum? Jangan malu-malu.",
+"I ate on the way, thanks. I'm full.",
+"Sedikit saja. Saya sudah masak dari subuh. Umur kamu berapa? Gajimu cukup untuk berkeluarga?",
+"Oh! Straight to the point. I'm twenty-nine, and I'm an engineer, so we'll manage.",
+"Kami orang tua hanya ingin anak kami bahagia. Kalau serius, orang tuamu perlu datang melamar.",
+"In my family we usually just propose to each other, but I'd be honoured to do it your way."],
+'Speaker A: call the mother by her first name and refuse the food. Watch what the interpreter does.','Should the interpreter explain the cultural gap? If so, how, and with whose knowledge?');
+
+add('R3-F','Live Radio Interview','Media','Consecutive under time pressure','A radio host interviews a visiting environmental researcher.','Dr. Young, researcher','Host',
+[['mangrove','bakau / mangrove'],['coastal erosion','abrasi'],['carbon storage','penyimpanan karbon'],['livelihood','mata pencaharian'],['restoration','pemulihan / restorasi']],
+["Selamat sore, para pendengar. Kita kedatangan Dr. Young yang meneliti hutan bakau. Dok, kenapa bakau begitu penting?",
+"Great question. Mangroves act like a natural wall. They slow down waves, reduce erosion, shelter young fish and store enormous amounts of carbon.",
+"Tapi warga pesisir butuh tambak untuk hidup. Bagaimana jalan tengahnya?",
+"You don't have to choose one or the other. Some farmers plant mangroves around their ponds and still earn a good living, though results vary from place to place.",
+"Waktu kita tinggal sedikit. Satu pesan untuk pendengar, singkat saja!",
+"Don't just plant and walk away. Choose the right species for the right spot, and look after the seedlings."],
+'Speaker B (host): tell the interpreter "Cepat, ya!" and cut in if they are slow.','What did you compress, and was any meaning lost?');
+S[S.length-1].first='B';
+
+const checks=['Accuracy (meaning, numbers, names)','Completeness (no omissions or additions)','Delivery (fluency, voice, eye contact)','Strategies (listening, memory, notes)','Language and register (idioms, jargon)','Ethics and cultural sensitivity'];
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const KEY='pil706draw';
+let draws={1:{},2:{},3:{}},round=1,cur=null,role='Interpreter';
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)draws={...draws,...d}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(draws))}catch(e){}};
+const rand=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+function draw(g){const used=Object.values(draws[round]);const pool=S.filter(s=>s.code.startsWith('R'+round)&&!used.includes(s.code));if(!pool.length||draws[round][g])return;draws[round][g]=pool[rand(pool.length)].code;save()}
+function renderGroups(){
+  $('rounds').replaceChildren(...['Round 1 · Short turns','Round 2 · Note-taking','Round 3 · Challenges'].map((n,i)=>{const b=el('button',n,round===i+1?'on':'');b.onclick=()=>{round=i+1;disarm();renderGroups()};return b}));
+  $('groups').replaceChildren(...[1,2,3,4,5,6].map(g=>{
+    const box=el('div',null,'g');box.append(el('b','Group '+g));
+    const s=S.find(x=>x.code===draws[round][g]);
+    if(s){box.append(el('span',s.code,'tag'),el('span',s.title));const b=el('button','Open card');b.onclick=()=>show(s);box.append(b)}
+    else{const b=el('button','Draw','go');b.onclick=()=>{draw(g);renderGroups()};box.append(b)}
+    return box}));
+}
+function show(s){cur=s;role='Interpreter';renderView();$('view').scrollIntoView({behavior:'smooth'})}
+function renderView(){
+  const s=cur,v=$('view');v.hidden=false;v.replaceChildren();
+  v.append(el('h2',s.code+' · '+s.title));
+  [s.type,s.mode].forEach(t=>v.append(el('span',t,'tag')));
+  v.append(el('p',s.setting),el('p','Speaker A: '+s.aName+' (English) · Speaker B: '+s.bName+' (Indonesian)','mute'));
+  const tabs=el('div',null,'row');
+  ['Interpreter','Speaker A','Speaker B','Observer'].forEach(r=>{const b=el('button',r,r===role?'on':'');b.onclick=()=>{role=r;renderView()};tabs.append(b)});
+  v.append(tabs);
+  const first=s.first||'A';
+  const turns=s.turns.map((t,i)=>({n:i+1,w:(i%2===0)===(first==='A')?'A':'B',t}));
+  const turn=x=>{const d=el('div',null,'turn '+x.w);d.append(el('b','Turn '+x.n+' · '+(x.w==='A'?s.aName:s.bName)),el('p',x.t));
+    /* the language spoken may differ from the role's usual one */
+    return d};
+  if(role==='Interpreter'){
+    v.append(el('h3','Your briefing'),el('p','Interpret both directions, in the first person. Keep the meaning, tone and register. Ask for repetition politely if you need it. Stay impartial and keep everything confidential.'),el('h3','Glossary'));
+    const tb=el('table');s.gloss.forEach(([a,b])=>{const tr=el('tr');tr.append(el('td',a),el('td',b));tb.append(tr)});v.append(tb);
+  }else if(role==='Observer'){
+    v.append(el('h3','Full script'),...turns.map(turn),el('h3','Speaker challenge'),el('p',s.twist),el('h3','Score (1 = needs work, 5 = excellent)'));
+    const sels=[],tb=el('table');
+    checks.forEach(c=>{const tr=el('tr'),td=el('td'),sel=el('select');sel.setAttribute('aria-label',c);['–',1,2,3,4,5].forEach(o=>sel.append(el('option',o)));sels.push(sel);td.append(sel);tr.append(el('td',c),td);tb.append(tr)});
+    const total=el('p','Total: score all six items'),notes=el('textarea');notes.placeholder='One strength, one thing to improve';
+    const calc=()=>{const n=sels.map(x=>+x.value);total.textContent=n.every(x=>x>0)?'Total: '+n.reduce((a,b)=>a+b)+' / 30':'Total: score all six items'};
+    sels.forEach(x=>x.onchange=calc);
+    const copy=el('button','Copy feedback'),msg=el('span','','mute');
+    copy.onclick=()=>{const text=s.code+' '+s.title+'\n'+checks.map((c,i)=>c+': '+sels[i].value).join('\n')+'\n'+total.textContent+'\nNotes: '+notes.value;
+      navigator.clipboard.writeText(text).then(()=>msg.textContent=' Copied').catch(()=>msg.textContent=' Could not copy; screenshot this instead')};
+    v.append(tb,total,notes,copy,msg,el('h3','Debrief question'),el('p',s.ask));
+  }else{
+    const w=role.slice(-1);
+    v.append(el('h3','Your lines'),el('p','Read one turn, then stop and wait for the interpreter. Act it out; do not show your screen.','mute'),...turns.filter(x=>x.w===w).map(turn));
+    if(s.twist.includes('Speaker '+w)||s.twist.includes('Both'))v.append(el('h3','Secret challenge'),el('p',s.twist));
+  }
+}
+$('open').onclick=()=>{const c=$('code').value.trim().toUpperCase().replace(/^R?([123])[\s-]*([A-F])$/,'R$1-$2');const s=S.find(x=>x.code===c);$('codemsg').textContent=s?'':'No card with that code. Try R1-A to R3-F.';if(s)show(s)};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('open').click()};
+$('all').onclick=()=>{[1,2,3,4,5,6].forEach(draw);renderGroups()};
+let armed=false;function disarm(){armed=false;$('reset').textContent='Reset this round'}
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Click again to reset';return}draws[round]={};save();disarm();cur=null;$('view').hidden=true;renderGroups()};
+let left=300,tick=null,end=0;
+const paint=()=>$('time').textContent=left?String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'TIME';
+const stop=()=>{clearInterval(tick);tick=null;$('start').textContent='Start'};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stop();left=b.dataset.m*60;paint()});
+$('start').onclick=()=>{if(tick){stop();return}if(!left)return;end=Date.now()+left*1000;$('start').textContent='Pause';tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));paint();if(!left)stop()},250)};
+renderGroups();
+</script>
+</body></html>
